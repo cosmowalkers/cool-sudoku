@@ -12,6 +12,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.cosmowalkers.coolsudoku",
+      "buildNumber": "1",
       "infoPlist": {
         "CFBundleDisplayName": "数独酷"
       }

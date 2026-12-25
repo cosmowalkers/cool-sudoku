@@ -7,12 +7,25 @@
     "preview": {
       "distribution": "internal",
       "node": "22.15.0",
+      "ios": {
+        "resourceClass": "m-medium"
+      },
       "android": {
         "buildType": "apk"
       }
     },
+    "preview-simulator": {
+      "distribution": "internal",
+      "node": "22.15.0",
+      "ios": {
+        "simulator": true
+      }
+    },
     "production": {
       "node": "22.15.0",
+      "ios": {
+        "resourceClass": "m-medium"
+      },
       "android": {
         "buildType": "app-bundle"
       }
@@ -20,6 +33,7 @@
   },
   "submit": {
     "production": {
+      "ios": {},
       "android": {
         "serviceAccountKeyPath": "./google-services.json",
         "track": "internal"
