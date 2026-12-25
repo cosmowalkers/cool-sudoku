@@ -14,6 +14,7 @@ import { DownloadSheet } from "@/components/Download";
 import { MAX_LIVES, isGameOverNow, useGameStore } from "@/stores/game-store";
 import { useStatsStore } from "@/stores/stats-store";
 import { useGameTimer } from "@/hooks/use-game-timer";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useLocaleStore, useTranslation } from "@/lib/i18n";
 import { useTheme } from "@/lib/themes";
@@ -58,6 +59,8 @@ export default function GameScreen() {
   const clearMilestone = useStatsStore((s) => s.clearMilestone);
   const lifeMode = useLocaleStore((s) => s.lifeMode);
   const isGameOver = isGameOverNow(mistakes, isCompleted, lifeMode);
+
+  useKeyboardShortcuts();
 
   // 庆祝流程
   const [celebrationPhase, setCelebrationPhase] = useState<"none" | "confetti" | "result">("none");
@@ -134,73 +137,75 @@ export default function GameScreen() {
 
   return (
     <View style={[styles.container, { paddingBottom: tabBarHeight + 8, backgroundColor: colors.background }]}>
-      {/* 顶部信息栏 */}
-      <View style={styles.infoBar}>
-        <View style={styles.infoLeft}>
-          <View style={[styles.diffPill, { backgroundColor: getDiffColor(difficulty, colors) }]}>
-            <Text style={styles.diffPillText}>{t("diff." + difficulty)}</Text>
-          </View>
-          <StreakBadge />
-          <Pressable
-            onPress={() => {
-              showConfirm({
-                title: t("game.restartConfirm"),
-                message: t("game.restartMsg"),
-                confirmText: t("game.restart"),
-                cancelText: t("newGame.cancel"),
-                destructive: true,
-                onConfirm: restart,
-              });
-            }}
-            style={styles.restartButton}
-            accessibilityLabel={t("game.restart")}
-          >
-            <RotateCcw size={16} color={colors.foregroundMuted} />
-          </Pressable>
-        </View>
-        <View style={styles.infoCenter}>
-          <Text style={[styles.timer, { color: colors.foreground }]}>{formatTime(elapsedTime)}</Text>
-        </View>
-        <View style={styles.infoRight}>
-          {lifeMode === "challenge" && (
-            <View style={styles.livesRow} accessibilityLabel={t("settings.lifeMode")}>
-              {Array.from({ length: MAX_LIVES }, (_, i) => (
-                <Heart
-                  key={i}
-                  size={18}
-                  fill={i < MAX_LIVES - mistakes ? colors.life : "transparent"}
-                  color={i < MAX_LIVES - mistakes ? colors.life : colors.lifeLost}
-                  strokeWidth={2}
-                />
-              ))}
+      <View style={styles.contentInner}>
+        {/* 顶部信息栏 */}
+        <View style={styles.infoBar}>
+          <View style={styles.infoLeft}>
+            <View style={[styles.diffPill, { backgroundColor: getDiffColor(difficulty, colors) }]}>
+              <Text style={styles.diffPillText}>{t("diff." + difficulty)}</Text>
             </View>
-          )}
-          <Pressable
-            onPress={isPaused ? resume : pause}
-            style={[styles.pauseCircle, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            accessibilityLabel={isPaused ? t("a11y.resume") : t("a11y.pause")}
-          >
-            {isPaused ? (
-              <Play size={16} color={colors.foreground} />
-            ) : (
-              <Pause size={16} color={colors.foreground} />
+            <StreakBadge />
+            <Pressable
+              onPress={() => {
+                showConfirm({
+                  title: t("game.restartConfirm"),
+                  message: t("game.restartMsg"),
+                  confirmText: t("game.restart"),
+                  cancelText: t("newGame.cancel"),
+                  destructive: true,
+                  onConfirm: restart,
+                });
+              }}
+              style={styles.restartButton}
+              accessibilityLabel={t("game.restart")}
+            >
+              <RotateCcw size={16} color={colors.foregroundMuted} />
+            </Pressable>
+          </View>
+          <View style={styles.infoCenter}>
+            <Text style={[styles.timer, { color: colors.foreground }]}>{formatTime(elapsedTime)}</Text>
+          </View>
+          <View style={styles.infoRight}>
+            {lifeMode === "challenge" && (
+              <View style={styles.livesRow} accessibilityLabel={t("settings.lifeMode")}>
+                {Array.from({ length: MAX_LIVES }, (_, i) => (
+                  <Heart
+                    key={i}
+                    size={18}
+                    fill={i < MAX_LIVES - mistakes ? colors.life : "transparent"}
+                    color={i < MAX_LIVES - mistakes ? colors.life : colors.lifeLost}
+                    strokeWidth={2}
+                  />
+                ))}
+              </View>
             )}
-          </Pressable>
+            <Pressable
+              onPress={isPaused ? resume : pause}
+              style={[styles.pauseCircle, { backgroundColor: colors.surface, borderColor: colors.border }]}
+              accessibilityLabel={isPaused ? t("a11y.resume") : t("a11y.pause")}
+            >
+              {isPaused ? (
+                <Play size={16} color={colors.foreground} />
+              ) : (
+                <Pause size={16} color={colors.foreground} />
+              )}
+            </Pressable>
+          </View>
         </View>
+
+        {/* 进度条 */}
+        <ProgressBar />
+
+        {/* 棋盘 */}
+        <View style={styles.boardContainer}>
+          <Board />
+        </View>
+
+        {/* 控制面板 */}
+        <ActionBar />
+        <View style={{ height: 12 }} />
+        <NumberPad />
       </View>
-
-      {/* 进度条 */}
-      <ProgressBar />
-
-      {/* 棋盘 */}
-      <View style={styles.boardContainer}>
-        <Board />
-      </View>
-
-      {/* 控制面板 */}
-      <ActionBar />
-      <View style={{ height: 12 }} />
-      <NumberPad />
 
       {/* 暂停覆盖层 */}
       {isPaused && !isCompleted && (
@@ -264,6 +269,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F8FAFC",
+  },
+  contentInner: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 520,
+    alignSelf: "center",
   },
   center: {
     alignItems: "center",

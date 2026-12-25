@@ -51,15 +51,15 @@ function AnimatedNumberButton({ num, onPress, disabled }: { num: number; onPress
 export function NumberPad() {
   const placeNumber = useGameStore((s) => s.placeNumber);
   const board = useGameStore((s) => s.board);
-  const solution = useGameStore((s) => s.solution);
 
+  // 只统计当前盘面上无冲突的同名数字，避免变相暴露 solution 答案
   const completedNumbers = React.useMemo(() => {
     const counts: Record<number, number> = {};
     for (let n = 1; n <= 9; n++) {
       let count = 0;
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
-          if (board[r][c].value === n && board[r][c].value === solution[r][c]) {
+          if (board[r][c].value === n && !board[r][c].isError) {
             count++;
           }
         }
@@ -67,7 +67,7 @@ export function NumberPad() {
       counts[n] = count;
     }
     return counts;
-  }, [board, solution]);
+  }, [board]);
 
   return (
     <View style={styles.container}>
